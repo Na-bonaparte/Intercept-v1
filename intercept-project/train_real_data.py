@@ -9,7 +9,6 @@ from lightgbm import LGBMClassifier
 from tqdm import tqdm
 
 from features import extract_text_features
-from behavior import merge_features
 
 def load_hc3(sample_size=3000):
     print("Loading HC3 dataset...")
@@ -74,26 +73,8 @@ def prepare_data(df: pd.DataFrame) -> pd.DataFrame:
         # 1. Text Features
         text_feats = extract_text_features(text)
         
-        # 2. Simulated Behavior Features
-        if label == 0:
-            behavior = {
-                "wpm": float(np.random.normal(50, 15)),
-                "copy_paste_count": float(np.random.poisson(0.1)),
-                "latency_ms": float(np.random.normal(2000, 500))
-            }
-        else:
-            behavior = {
-                "wpm": float(np.random.normal(120, 20)),
-                "copy_paste_count": float(np.random.poisson(2)),
-                "latency_ms": float(np.random.normal(500, 100))
-            }
-            
-        behavior["wpm"] = max(0.0, behavior["wpm"])
-        behavior["latency_ms"] = max(0.0, behavior["latency_ms"])
-        
-        merged = merge_features(text_feats, behavior)
-        merged["label"] = label
-        data.append(merged)
+        text_feats["label"] = label
+        data.append(text_feats)
         
     return pd.DataFrame(data)
 
